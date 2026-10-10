@@ -1,53 +1,244 @@
-# Data Structures in C
+# ⚡ DSA Roadmap Tracker
 
-My implementations of core data structures in C, written while studying DSA at NMAMIT.
-Each folder has a working implementation, a test driver, and short notes.
+A free interactive Data Structures and Algorithms learning platform.
 
-## Index
+Learn DSA from beginner to advanced level with a structured roadmap, progress tracking, practice links, personal notes, daily challenges, weekly goals and achievement badges.
 
-| Topic | Status | Folder |
-|---|---|---|
-| Singly linked list | Done | [`linked-list/`](./linked-list) |
-| Doubly linked list | [status] | [`doubly-linked-list/`](./doubly-linked-list) |
-| Stack | [status] | [`stack/`](./stack) |
-| Queue | [status] | [`queue/`](./queue) |
-| Binary search tree | [status] | [`bst/`](./bst) |
+## 🌐 Live Website
 
-<!-- Only mark "Done" for code that compiles and runs. Leave the rest as planned. -->
+[https://dsa-roadmap-tracker.onrender.com/](https://dsa-roadmap-tracker.onrender.com/)
 
-## Build and run
+## 💻 Source Code
 
-Requires GCC.
+[View GitHub Repository](https://github.com/yawar2756/dsa-roadmap-tracker)
 
-```bash
-cd linked-list
-gcc -Wall -Wextra -o list main.c list.c
-./list
+## ✨ Features
+
+- Complete DSA roadmap from Big-O notation to Dynamic Programming
+- 7 learning phases with detailed topic checklists
+- Progress tracking using browser LocalStorage
+- Topic completion percentage and overall progress bar
+- Daily DSA coding challenge
+- Direct practice problem links
+- Personal notes for every DSA topic
+- Weekly study goal tracker
+- Achievement badge system
+- Day streak counter
+- Search topics, concepts and practice questions
+- Filter topics: All, Not Started, In Progress and Completed
+- Light and dark theme
+- Backup and restore learning progress
+- Print / Save roadmap as PDF
+- Mobile responsive design
+- SEO-ready with `robots.txt` and `sitemap.xml`
+
+## 📚 DSA Topics Included
+
+- Big-O Notation and Complexity Analysis
+- Arrays and Strings
+- Two Pointers and Sliding Window
+- Hash Tables and Hash Sets
+- Linked Lists
+- Stacks, Queues and Deques
+- Recursion and Backtracking
+- Binary Trees and Binary Search Trees
+- Heaps and Priority Queues
+- Tries
+- Graphs, BFS and DFS
+- Dijkstra, Topological Sort and Union-Find
+- Sorting Algorithms
+- Binary Search
+- Greedy Algorithms
+- Dynamic Programming
+- Advanced Data Structures
+- Interview and Exam Preparation
+
+## 🛠️ Technologies Used
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Browser LocalStorage
+- Render Static Site Hosting
+- GitHub
+- Google Search Console
+
+## 📁 Project Structure
+
+```text
+dsa-roadmap-tracker/
+│
+├── index.html       # Main website structure
+├── style.css        # Responsive UI, light/dark themes and animations
+├── data.js          # DSA topics, practice links, badges and daily challenges
+├── app.js           # Website logic, progress tracking, notes and LocalStorage
+├── robots.txt       # Search-engine crawler rules
+├── sitemap.xml      # Sitemap for Google indexing
+├── render.yaml      # Render static website configuration
+└── README.md        # Project documentation
 ```
 
-## Conventions
+## 🚀 Run Locally
 
-- Manual memory management with `malloc`/`free`; every allocation has a matching free.
-- Checked with `valgrind --leak-check=full ./list` for memory errors.
-- Functions return an error code on failure instead of exiting.
+### 1. Clone the repository
 
-## Linked list operations
+```bash
+git clone [https://github.com/yawar2756/dsa-roadmap-tracker.git](https://github.com/yawar2756/dsa-roadmap-tracker.git)
+```
 
-- Insert at head / tail / position
-- Delete by value / position
-- Search
-- Reverse
-- Print
+### 2. Enter the project folder
 
-<!-- Keep this list to what the code actually implements. -->
+```bash
+cd dsa-roadmap-tracker
+```
 
-## What I learned
+### 3. Run the website
 
-- Pointer-to-pointer when changing the head of a list
-- Why `free` order matters when nodes point at each other
-- How to test edge cases: empty list, one node, delete the head, delete the tail
+Open:
 
-## Author
+```text
+index.html
+```
 
-**Yawar Nazir Sheikh** · B.Tech CSE, NMAMIT Nitte
-[GitHub](https://github.com/yawar2756) · [LinkedIn](https://www.linkedin.com/in/yawar99/)
+in your browser.
+
+### Recommended: Use VS Code Live Server
+
+1. Open the project folder in VS Code.
+2. Install the **Live Server** extension.
+3. Right-click `index.html`.
+4. Click **Open with Live Server**.
+
+The website will normally open at:
+
+```text
+http://127.0.0.1:5500/
+```
+
+## ☁️ Deploy on Render
+
+1. Push your project to GitHub.
+2. Sign in to [Render](https://render.com/) using your GitHub account.
+3. Click:
+
+```text
+New + → Static Site
+```
+
+4. Select this repository:
+
+```text
+yawar2756/dsa-roadmap-tracker
+```
+
+5. Use these settings:
+
+```text
+Build Command: Leave empty
+Publish Directory: .
+```
+
+6. Click:
+
+```text
+Create Static Site
+```
+
+Render automatically deploys every future GitHub push from the `main` branch.
+
+## 💾 Progress Storage
+
+This project uses browser LocalStorage.
+
+It saves:
+
+- Completed DSA checkpoints
+- Completed practice problems
+- Personal notes
+- Daily challenge completion
+- Day streak
+- Weekly goals
+- Achievement badge progress
+- Theme preference
+
+Your progress stays in the browser/device you use.
+
+Use:
+
+```text
+⬇ Backup
+```
+
+to download your progress as a JSON file.
+
+Use:
+
+```text
+⬆ Restore
+```
+
+to import your progress on another device or browser.
+
+## 🔍 SEO Setup
+
+This project includes:
+
+```text
+robots.txt
+sitemap.xml
+SEO title and description
+Open Graph tags
+Schema.org structured data
+Google Search Console verification support
+```
+
+### Google Search Console steps
+
+1. Deploy the website on Render.
+2. Open [Google Search Console](https://search.google.com/search-console/).
+3. Add your Render website URL.
+4. Verify ownership using the HTML meta tag.
+5. Submit:
+
+```text
+sitemap.xml
+```
+
+6. Use URL Inspection.
+7. Click:
+
+```text
+Test Live URL → Request Indexing
+```
+
+## 🎯 Version 2 Features
+
+- Daily DSA coding challenge
+- Weekly checkpoint goal
+- Personal notes per topic
+- Direct LeetCode and practice links
+- Badge and achievement system
+- Next learning topic recommendation
+- Progress analytics
+- Day streak system
+- Mobile-friendly dashboard
+- Backup and restore learning data
+
+## 🚧 Future Improvements
+
+- Firebase or Supabase login
+- Cloud-synced progress between devices
+- AI DSA tutor
+- DSA quizzes
+- Algorithm visualizers
+- Topic-specific explanation pages
+- Completion certificates
+- Public learner profiles
+- Community leaderboard
+- Admin panel for adding questions
+
+## 📄 License
+
+This project is created for educational and portfolio purposes.
+
+You may fork, modify and use this project for learning.
