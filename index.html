@@ -77,6 +77,7 @@
           <button id="importBtn" type="button">⬆ Restore</button>
           <button id="resetBtn" type="button">↺ Reset</button>
 
+          <button id="undoReplace" type="button" hidden>Restore previous progress</button>
           <input id="importFile" type="file" accept=".json" hidden>
         </div>
       </div>
@@ -117,6 +118,7 @@
   </header>
 
   <main>
+    <p id="storageNotice" role="alert" hidden></p>
     <section class="hero-section">
       <div class="hero-content">
         <span class="hero-label">FREE INTERACTIVE LEARNING PLATFORM</span>

@@ -1,6 +1,8 @@
 const STORAGE_KEY = "dsaRoadmapV2State";
 const THEME_KEY = "dsaRoadmapV2Theme";
 
+const RECOVERY_KEY = STORAGE_KEY + ".beforeReplace";
+let storageBlocked = false;
 let state = loadState();
 let currentFilter = "all";
 let currentTopic = null;
@@ -23,7 +25,8 @@ function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
 
-    if (saved && typeof saved === "object") {
+    if (saved !== null && !validProgress(saved)) throw new Error("Unknown progress format");
+    if (saved) {
       return {
         ...freshState(),
         ...saved,
@@ -32,14 +35,63 @@ function loadState() {
       };
     }
   } catch (error) {
-    console.warn("Could not load saved progress.", error);
+    storageBlocked = true;
+    warnStorage();
   }
 
   return freshState();
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    if (storageBlocked) return false;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    document.getElementById("storageNotice").hidden = true;
+    return true;
+  } catch {
+    warnStorage();
+    return false;
+  }
+}
+
+function warnStorage() {
+  const notice = document.getElementById("storageNotice");
+  notice.hidden = false;
+  notice.textContent = "Progress is only in this tab. Download a backup before you close it. Check browser storage or restore a valid backup.";
+}
+
+function replaceProgress(next) {
+  try {
+    if (!storageBlocked) localStorage.setItem(RECOVERY_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    alert("Could not save the replacement. Your current progress is unchanged.");
+    return false;
+  }
+  storageBlocked = false;
+  state = next;
+  document.getElementById("storageNotice").hidden = true;
+  updateWeeklyState();
+  updateStreak();
+  refreshDashboard();
+  displayRecovery();
+  return true;
+}
+
+function displayRecovery() {
+  const undo = document.getElementById("undoReplace");
+  try {
+    undo.hidden = !localStorage.getItem(RECOVERY_KEY);
+  } catch { undo.hidden = true; }
+  undo.onclick = () => {
+    try {
+      const previous = JSON.parse(localStorage.getItem(RECOVERY_KEY));
+      if (!validProgress(previous)) throw new Error();
+      if (confirm("Restore the previous progress? Your current progress will become the new recovery copy.")) {
+        if (replaceProgress(previous)) showToast("Previous progress restored");
+      }
+    } catch { alert("Cannot open the recovery copy."); }
+  };
 }
 
 function localDay(date = new Date()) {
@@ -783,10 +835,10 @@ function saveTopicNotes(topicId) {
   }
 
   state.notes[topicId] = textarea.value.trim();
-  saveState();
+  const saved = saveState();
 
   if (status) {
-    status.textContent = "Saved ✓";
+    status.textContent = saved ? "Saved ✓" : "Not saved to disk";
 
     setTimeout(() => {
       status.textContent = "";
@@ -907,8 +959,11 @@ function exportProgress() {
 function validProgress(data) {
   const record = value => value && typeof value === "object" && !Array.isArray(value);
   return record(data) && record(data.checked) && record(data.notes)
-    && Object.values(data.checked).every(items =>
-      Array.isArray(items) && items.every(n => Number.isSafeInteger(n) && n >= 0))
+    && Object.entries(data.checked).every(([id, items]) => {
+      const topic = findTopic(id);
+      return topic && Array.isArray(items) && new Set(items).size === items.length
+        && items.every(n => Number.isSafeInteger(n) && n >= 0 && n < getTopicTotal(topic));
+    })
     && Object.values(data.notes).every(note => typeof note === "string")
     && ["weeklyGoal", "weekCheckedStart", "streak"].every(key =>
       !(key in data) || (Number.isFinite(data[key]) && data[key] >= 0))
@@ -943,47 +998,36 @@ function importProgress(file) {
         notes: backup.state.notes || {}
       };
 
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(restored));
-      } catch {
-        alert("Unable to save the backup. Check available browser storage.");
-        return;
-      }
-      state = restored;
-      updateWeeklyState();
-      updateStreak();
-      refreshDashboard();
-      showToast("Progress restored ✓");
+      if (replaceProgress(restored)) showToast("Progress restored ✓");
     } catch (error) {
       alert("Invalid backup file.");
     }
   };
 
+  reader.onerror = () => alert("Unable to read the selected backup.");
   reader.readAsText(file);
 }
 
 function resetProgress() {
   const shouldReset = confirm(
-    "Reset all progress, notes, badges and weekly goals? This cannot be undone unless you have a backup."
+    "Reset all progress, notes, badges and weekly goals? One recovery copy will stay in this browser."
   );
 
   if (!shouldReset) {
     return;
   }
 
-  state = freshState();
-  saveState();
-  refreshDashboard();
-  showToast("All progress reset");
+  if (replaceProgress(freshState())) showToast("All progress reset");
 }
 
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  localStorage.setItem(THEME_KEY, theme);
+  try { localStorage.setItem(THEME_KEY, theme); } catch { /* Session theme only. */ }
 }
 
 function setupTheme() {
-  const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+  let savedTheme = "dark";
+  try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch { /* Keep default. */ }
 
   setTheme(savedTheme);
 
@@ -1141,6 +1185,7 @@ function init() {
   updateWeeklyState();
 
   renderRoadmap();
+  displayRecovery();
   setupTheme();
   setupEvents();
   refreshDashboard();

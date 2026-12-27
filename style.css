@@ -1431,3 +1431,9 @@ footer button {
     color: #000;
   }
 }
+
+#undoReplace[hidden], #storageNotice[hidden] { display: none; }
+#storageNotice {
+  padding: 1rem; margin: 1rem auto; border-radius: .75rem;
+  max-width: 60rem; background: #fff2cd; color: #523300;
+}
