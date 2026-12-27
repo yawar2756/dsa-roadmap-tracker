@@ -42,6 +42,12 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+function localDay(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 function getWeekStart() {
   const date = new Date();
   const day = date.getDay();
@@ -50,19 +56,19 @@ function getWeekStart() {
   date.setDate(date.getDate() + difference);
   date.setHours(0, 0, 0, 0);
 
-  return date.toISOString().slice(0, 10);
+  return localDay(date);
 }
 
 function updateStreak() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
 
   if (state.lastVisit === today) {
     return;
   }
 
-  const yesterday = new Date(Date.now() - 86400000)
-    .toISOString()
-    .slice(0, 10);
+  const previousDay = new Date();
+  previousDay.setDate(previousDay.getDate() - 1);
+  const yesterday = localDay(previousDay);
 
   state.streak = state.lastVisit === yesterday ? (state.streak || 1) + 1 : 1;
   state.lastVisit = today;
@@ -200,8 +206,8 @@ function getNextCheckpoint(topic) {
 
 function getDailyChallenge() {
   const today = new Date();
-  const start = new Date(today.getFullYear(), 0, 0);
-  const difference = today - start;
+  const start = Date.UTC(today.getFullYear(), 0, 0);
+  const difference = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - start;
   const oneDay = 1000 * 60 * 60 * 24;
   const dayOfYear = Math.floor(difference / oneDay);
 
@@ -410,7 +416,7 @@ function updateDailyChallenge() {
   }
 
   const button = document.getElementById("dailySolvedBtn");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const solvedToday = state.dailySolvedDate === today && state.dailySolved;
 
   if (button) {
@@ -861,7 +867,7 @@ function continueLearning() {
 }
 
 function markDailySolved() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
 
   state.dailySolved = true;
   state.dailySolvedDate = today;
@@ -888,7 +894,7 @@ function exportProgress() {
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = `dsa-roadmap-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `dsa-roadmap-backup-${localDay()}.json`;
 
   document.body.appendChild(link);
   link.click();
@@ -898,6 +904,19 @@ function exportProgress() {
   showToast("Backup downloaded ✓");
 }
 
+function validProgress(data) {
+  const record = value => value && typeof value === "object" && !Array.isArray(value);
+  return record(data) && record(data.checked) && record(data.notes)
+    && Object.values(data.checked).every(items =>
+      Array.isArray(items) && items.every(n => Number.isSafeInteger(n) && n >= 0))
+    && Object.values(data.notes).every(note => typeof note === "string")
+    && ["weeklyGoal", "weekCheckedStart", "streak"].every(key =>
+      !(key in data) || (Number.isFinite(data[key]) && data[key] >= 0))
+    && ["lastVisit", "dailySolvedDate", "weekStart"].every(key =>
+      data[key] == null || typeof data[key] === "string")
+    && (!("dailySolved" in data) || typeof data.dailySolved === "boolean");
+}
+
 function importProgress(file) {
   const reader = new FileReader();
 
@@ -905,7 +924,7 @@ function importProgress(file) {
     try {
       const backup = JSON.parse(reader.result);
 
-      if (!backup.state || typeof backup.state !== "object") {
+      if (!validProgress(backup.state)) {
         throw new Error("Invalid backup");
       }
 
@@ -917,14 +936,22 @@ function importProgress(file) {
         return;
       }
 
-      state = {
+      const restored = {
         ...freshState(),
         ...backup.state,
         checked: backup.state.checked || {},
         notes: backup.state.notes || {}
       };
 
-      saveState();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(restored));
+      } catch {
+        alert("Unable to save the backup. Check available browser storage.");
+        return;
+      }
+      state = restored;
+      updateWeeklyState();
+      updateStreak();
       refreshDashboard();
       showToast("Progress restored ✓");
     } catch (error) {
