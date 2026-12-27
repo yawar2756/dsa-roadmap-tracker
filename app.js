@@ -1192,3 +1192,53 @@ function init() {
 }
 
 init();
+
+// Merge only completed checkpoints. Keep this device's goals, streak and notes.
+function mergeChecks(backup) {
+  if (!validProgress(backup)) throw new Error("Invalid backup");
+  const checked = {...state.checked};
+  let added = 0;
+  for (const [id, incoming] of Object.entries(backup.checked)) {
+    const current = checked[id] || [];
+    checked[id] = [...new Set([...current, ...incoming])];
+    added += checked[id].length - current.length;
+  }
+  if (!added) return alert("All checkpoints are already here.");
+  if (confirm("Add " + added + " completed checkpoints? Your notes and goals will stay unchanged.")) {
+    replaceProgress({...state, checked});
+  }
+}
+
+const mergeFile = document.getElementById("mergeFile");
+document.getElementById("mergeChecks").onclick = () => mergeFile.click();
+mergeFile.onchange = async () => {
+  const file = mergeFile.files[0];
+  if (!file) return;
+  mergeFile.value = "";
+  try {
+    const backup = JSON.parse(await file.text());
+    mergeChecks(backup.state || backup);
+  } catch {
+    alert("Choose a valid DSA Roadmap JSON backup.");
+  }
+};
+
+window.addEventListener("storage", event => {
+  if (storageBlocked || event.key !== STORAGE_KEY || !event.newValue) return;
+  let latest;
+  try { latest = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return; }
+  if (!validProgress(latest)) return;
+  const notes = document.getElementById("topicNotes");
+  const draft = currentTopic && notes && notes.value !== (state.notes[currentTopic.id] || "")
+    ? notes.value : null;
+  state = {...freshState(), ...latest};
+  refreshDashboard();
+  displayRecovery();
+  if (currentTopic) {
+    openTopic(currentTopic.id);
+    if (draft !== null) {
+      document.getElementById("topicNotes").value = draft;
+      document.getElementById("notesStatus").textContent = "Local draft retained. Save to replace synced notes.";
+    }
+  }
+});
