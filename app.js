@@ -777,6 +777,7 @@ function toggleCheckpoint(topicId, index, checked) {
     return;
   }
 
+  updateWeeklyState();
   const wasComplete = getTopicPercent(topic) === 100;
 
   if (!Array.isArray(state.checked[topicId])) {
@@ -814,6 +815,7 @@ function completeTopic(topicId) {
     return;
   }
 
+  updateWeeklyState();
   state.checked[topicId] = Array.from(
     { length: getTopicTotal(topic) },
     (_, index) => index
@@ -1189,6 +1191,12 @@ function init() {
   setupTheme();
   setupEvents();
   refreshDashboard();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state.lastVisit !== localDay()) {
+      updateStreak();
+      refreshDashboard();
+    }
+  });
 }
 
 init();
@@ -1205,7 +1213,10 @@ function mergeChecks(backup) {
   }
   if (!added) return alert("All checkpoints are already here.");
   if (confirm("Add " + added + " completed checkpoints? Your notes and goals will stay unchanged.")) {
-    replaceProgress({...state, checked});
+    const weekStart = getWeekStart();
+    const weekCheckedStart = state.weekStart === weekStart
+      ? state.weekCheckedStart : getTotalCompletedCheckpoints();
+    replaceProgress({...state, checked, weekStart, weekCheckedStart});
   }
 }
 
